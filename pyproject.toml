@@ -1,0 +1,12 @@
+[project]
+name = "llrb"
+version = "0.1.0"
+description = "Left-leaning red-black tree (TCR exercise)"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
