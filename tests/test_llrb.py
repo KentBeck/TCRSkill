@@ -1,3 +1,5 @@
+import random
+
 import pytest
 
 from llrb import CheckingLLRB, LLRB, check_llrb_invariants
@@ -112,3 +114,33 @@ def test_check_llrb_invariants_rejects_red_right_child():
     root.right = _Node(2, "b", red=True)
     with pytest.raises(AssertionError, match="red right"):
         check_llrb_invariants(root)
+
+
+def test_b9_zigzag_insert_matches_dict():
+    """B9: mixed left/right insert order; CheckingLLRB enforces invariants each put."""
+    t = CheckingLLRB[int, str]()
+    ref: dict[int, str] = {}
+    order = [5, 2, 8, 1, 4, 7, 3, 6, 9]
+    for k in order:
+        v = f"v{k}"
+        ref[k] = v
+        t.put(k, v)
+    for k, v in ref.items():
+        assert t.get(k) == v
+    assert t.get(0) is None and t.get(10) is None
+
+
+def test_b9_random_permutation_matches_reference_dict():
+    """B9: many keys in random insert order vs dict (deterministic seed)."""
+    rng = random.Random(42)
+    keys = list(range(1, 51))
+    rng.shuffle(keys)
+    t = CheckingLLRB[int, str]()
+    ref: dict[int, str] = {}
+    for k in keys:
+        v = f"v{k}"
+        ref[k] = v
+        t.put(k, v)
+    for k in range(1, 51):
+        assert t.get(k) == ref[k]
+    assert t.get(0) is None and t.get(51) is None
