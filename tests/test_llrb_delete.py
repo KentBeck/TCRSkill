@@ -1,5 +1,7 @@
 """Phase D: delete — one small test per commit (TCR)."""
 
+import random
+
 from llrb import CheckingLLRB
 
 
@@ -39,3 +41,23 @@ def test_delete_middle_key_three_nodes():
     assert t.get(2) is None
     assert t.get(1) == "a" and t.get(3) == "c"
     assert list(t) == [1, 3]
+
+
+def test_delete_random_subset_matches_dict():
+    rng = random.Random(7)
+    keys = list(range(1, 41))
+    rng.shuffle(keys)
+    t = CheckingLLRB[int, str]()
+    ref: dict[int, str] = {}
+    for k in keys:
+        v = f"v{k}"
+        ref[k] = v
+        t.put(k, v)
+    to_del = keys[:20]
+    rng.shuffle(to_del)
+    for k in to_del:
+        del ref[k]
+        assert t.delete(k) is True
+    for k in range(1, 41):
+        assert t.get(k) == ref.get(k)
+    assert len(t) == len(ref)
