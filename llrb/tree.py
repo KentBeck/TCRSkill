@@ -22,6 +22,7 @@ class LLRB(Generic[K, V]):
 
     def __init__(self) -> None:
         self._root: _Node[K, V] | None = None
+        self._size: int = 0
 
     @staticmethod
     def _is_red(h: _Node[K, V] | None) -> bool:
@@ -52,16 +53,16 @@ class LLRB(Generic[K, V]):
         if h.right is not None:
             h.right.red = not h.right.red
 
-    def _insert(self, h: _Node[K, V] | None, key: K, value: V) -> _Node[K, V]:
+    def _insert(self, h: _Node[K, V] | None, key: K, value: V) -> tuple[_Node[K, V], bool]:
         if h is None:
-            return _Node(key, value, red=True)
+            return _Node(key, value, red=True), True
         if key < h.key:
-            h.left = self._insert(h.left, key, value)
+            h.left, added = self._insert(h.left, key, value)
         elif key > h.key:
-            h.right = self._insert(h.right, key, value)
+            h.right, added = self._insert(h.right, key, value)
         else:
             h.value = value
-            return h
+            return h, False
 
         if self._is_red(h.right) and not self._is_red(h.left):
             h = self._rotate_left(h)
@@ -70,7 +71,7 @@ class LLRB(Generic[K, V]):
         if self._is_red(h.left) and self._is_red(h.right):
             self._flip_colors(h)
 
-        return h
+        return h, added
 
     def get(self, key: K) -> V | None:
         n = self._root
@@ -84,9 +85,14 @@ class LLRB(Generic[K, V]):
         return None
 
     def put(self, key: K, value: V) -> None:
-        self._root = self._insert(self._root, key, value)
+        self._root, added = self._insert(self._root, key, value)
         if self._root is not None:
             self._root.red = False
+        if added:
+            self._size += 1
+
+    def __len__(self) -> int:
+        return self._size
 
     def _max_depth_nodes(self) -> int:
         """Longest root-to-leaf path length in nodes (for tests)."""
