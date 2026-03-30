@@ -39,3 +39,15 @@ def test_put_duplicate_key_updates_value():
     t.put(1, "z")
     assert t.get(1) == "z"
     assert t.get(2) == "y"
+
+
+def test_three_ascending_keys_balanced_not_chain():
+    """Phase B5: 1,2,3 naive BST is a chain (depth 3); LLRB must shorten."""
+    t = LLRB[int, str]()
+    t.put(1, "a")
+    t.put(2, "b")
+    t.put(3, "c")
+    assert t.get(1) == "a"
+    assert t.get(2) == "b"
+    assert t.get(3) == "c"
+    assert t._max_depth_nodes() <= 2
