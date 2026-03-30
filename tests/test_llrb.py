@@ -1,18 +1,21 @@
-from llrb import LLRB
+import pytest
+
+from llrb import CheckingLLRB, LLRB, check_llrb_invariants
+from llrb.tree import _Node
 
 
 def test_empty_tree_get_returns_none():
-    assert LLRB().get(42) is None
+    assert CheckingLLRB().get(42) is None
 
 
 def test_put_single_key_then_get_returns_value():
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(42, "a")
     assert t.get(42) == "a"
 
 
 def test_two_keys_ascending_insert():
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(1, "a")
     t.put(2, "b")
     assert t.get(1) == "a"
@@ -22,7 +25,7 @@ def test_two_keys_ascending_insert():
 
 
 def test_two_keys_descending_insert():
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(2, "b")
     t.put(1, "a")
     assert t.get(1) == "a"
@@ -30,7 +33,7 @@ def test_two_keys_descending_insert():
 
 
 def test_put_duplicate_key_updates_value():
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(42, "a")
     t.put(42, "c")
     assert t.get(42) == "c"
@@ -43,7 +46,7 @@ def test_put_duplicate_key_updates_value():
 
 def test_three_ascending_keys_balanced_not_chain():
     """Phase B5: 1,2,3 naive BST is a chain (depth 3); LLRB must shorten."""
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(1, "a")
     t.put(2, "b")
     t.put(3, "c")
@@ -55,7 +58,7 @@ def test_three_ascending_keys_balanced_not_chain():
 
 def test_b6_right_leaning_red_fixed_by_rotate_left():
     """B6: after 1 then 2, naive BST has 1 with red right 2; rotate left makes 2 the root."""
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(1, "a")
     t.put(2, "b")
     assert t.get(1) == "a" and t.get(2) == "b"
@@ -70,7 +73,7 @@ def test_b6_right_leaning_red_fixed_by_rotate_left():
 
 def test_b7_two_left_reds_fixed_by_rotate_right():
     """B7: insert 3,2,1 creates left-left reds; rotate_right at grandparent rebalances."""
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     t.put(3, "c")
     t.put(2, "b")
     t.put(1, "a")
@@ -96,9 +99,16 @@ def test_b8_flip_colors_when_both_children_red(monkeypatch):
 
     monkeypatch.setattr(LLRB, "_flip_colors", wrap)
 
-    t = LLRB[int, str]()
+    t = CheckingLLRB[int, str]()
     for k, v in [(1, "a"), (2, "b"), (3, "c"), (4, "d")]:
         t.put(k, v)
 
     assert calls >= 1
     assert t.get(1) == "a" and t.get(2) == "b" and t.get(3) == "c" and t.get(4) == "d"
+
+
+def test_check_llrb_invariants_rejects_red_right_child():
+    root = _Node(1, "a", red=False)
+    root.right = _Node(2, "b", red=True)
+    with pytest.raises(AssertionError, match="red right"):
+        check_llrb_invariants(root)
