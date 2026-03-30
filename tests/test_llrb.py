@@ -27,3 +27,15 @@ def test_two_keys_descending_insert():
     t.put(1, "a")
     assert t.get(1) == "a"
     assert t.get(2) == "b"
+
+
+def test_put_duplicate_key_updates_value():
+    t = LLRB[int, str]()
+    t.put(42, "a")
+    t.put(42, "c")
+    assert t.get(42) == "c"
+    t.put(1, "x")
+    t.put(2, "y")
+    t.put(1, "z")
+    assert t.get(1) == "z"
+    assert t.get(2) == "y"
