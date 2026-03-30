@@ -1,0 +1,22 @@
+---
+description: Always use TCR (Test && Commit || Revert)—run tests after each micro-change, commit only on green, revert on red.
+alwaysApply: true
+---
+
+# TCR mandatory
+
+Follow **Test && Commit || Revert** on every coding task in this repo.
+
+1. **Small step** — Smallest change that can move toward green (or red test first in TDD, then minimal fix).
+2. **Run tests** — Use this project’s real test command (`package.json` scripts, `Makefile`, `pytest`, `cargo test`, CI config, or README). **Always run the full suite** (e.g. `pytest` with no path filter, `npm test`, `cargo test`, `go test ./...`)—not a single file or `-k` subset—unless the user explicitly asks for a scoped run.
+3. **Pass → commit** — `git add` + `git commit` immediately with a clear imperative message.
+4. **Fail → revert** — Do not keep broken edits. Restore to last commit (`git restore .` / equivalent). Retry with a smaller or different step.
+5. **Fail → log** — After reverting, append an entry to **`tcr-failure-log.md`** at the repo root (create if needed): when, failed test(s) / error, what was attempted, optional next guess. Append-only; do not erase history.
+
+**Never** accumulate uncommitted red work. **Never** commit on red.
+
+Docs-only changes with no runtime effect may skip tests.
+
+If the user explicitly says to skip or suspend TCR for a one-off, follow that for that request only.
+
+For full detail and edge cases, see `.cursor/skills/tcr-workflow/SKILL.md`.
