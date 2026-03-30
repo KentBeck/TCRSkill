@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Generic, TypeVar
 
 K = TypeVar("K")
@@ -104,6 +105,16 @@ class LLRB(Generic[K, V]):
             else:
                 n = n.right
         return False
+
+    def __iter__(self) -> Iterator[K]:
+        yield from self._iter_keys_inorder(self._root)
+
+    def _iter_keys_inorder(self, n: _Node[K, V] | None) -> Iterator[K]:
+        if n is None:
+            return
+        yield from self._iter_keys_inorder(n.left)
+        yield n.key
+        yield from self._iter_keys_inorder(n.right)
 
     def _max_depth_nodes(self) -> int:
         """Longest root-to-leaf path length in nodes (for tests)."""

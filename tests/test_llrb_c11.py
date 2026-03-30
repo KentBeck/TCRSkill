@@ -23,3 +23,12 @@ def test_c11_contains():
     assert 0 not in t and 2 not in t
     t.put(2, "b")
     assert 1 in t and 2 in t
+
+
+def test_c11_iter_yields_keys_in_sorted_order():
+    t = CheckingLLRB[int, str]()
+    assert list(t) == []
+    t.put(3, "c")
+    t.put(1, "a")
+    t.put(2, "b")
+    assert list(t) == [1, 2, 3]
