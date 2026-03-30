@@ -10,3 +10,11 @@ def test_delete_single_leaf_empties_tree():
     assert len(t) == 0
     assert t.get(1) is None
     assert 1 not in t
+
+
+def test_delete_missing_key_returns_false():
+    t = CheckingLLRB[int, str]()
+    assert t.delete(99) is False
+    t.put(1, "a")
+    assert t.delete(99) is False
+    assert len(t) == 1 and t.get(1) == "a"
