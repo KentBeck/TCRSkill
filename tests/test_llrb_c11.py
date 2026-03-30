@@ -13,3 +13,13 @@ def test_c11_len_empty_and_after_puts():
     assert len(t) == 3
     t.put(2, "x")
     assert len(t) == 3
+
+
+def test_c11_contains():
+    t = CheckingLLRB[int, str]()
+    assert 1 not in t
+    t.put(1, "a")
+    assert 1 in t
+    assert 0 not in t and 2 not in t
+    t.put(2, "b")
+    assert 1 in t and 2 in t

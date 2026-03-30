@@ -94,6 +94,17 @@ class LLRB(Generic[K, V]):
     def __len__(self) -> int:
         return self._size
 
+    def __contains__(self, key: object) -> bool:
+        n = self._root
+        while n is not None:
+            if key == n.key:
+                return True
+            if key < n.key:
+                n = n.left
+            else:
+                n = n.right
+        return False
+
     def _max_depth_nodes(self) -> int:
         """Longest root-to-leaf path length in nodes (for tests)."""
 
