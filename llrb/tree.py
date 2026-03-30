@@ -17,25 +17,38 @@ class _Node(Generic[K, V]):
 
 
 class LLRB(Generic[K, V]):
-    """Left-leaning red-black map (Phase A: single-node root)."""
+    """Left-leaning red-black map (Phase A: unbalanced BST until LLRB balancing)."""
 
     def __init__(self) -> None:
         self._root: _Node[K, V] | None = None
 
     def get(self, key: K) -> V | None:
         n = self._root
-        if n is None:
-            return None
-        if key == n.key:
-            return n.value
+        while n is not None:
+            if key == n.key:
+                return n.value
+            if key < n.key:
+                n = n.left
+            else:
+                n = n.right
         return None
 
     def put(self, key: K, value: V) -> None:
         if self._root is None:
             self._root = _Node(key, value)
             return
-        if key == self._root.key:
-            self._root.value = value
-            return
-        msg = "two distinct keys require Phase A3 (BST child)"
-        raise NotImplementedError(msg)
+        n = self._root
+        while True:
+            if key == n.key:
+                n.value = value
+                return
+            if key < n.key:
+                if n.left is None:
+                    n.left = _Node(key, value)
+                    return
+                n = n.left
+            else:
+                if n.right is None:
+                    n.right = _Node(key, value)
+                    return
+                n = n.right
