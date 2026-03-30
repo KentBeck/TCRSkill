@@ -18,3 +18,13 @@ def test_delete_missing_key_returns_false():
     t.put(1, "a")
     assert t.delete(99) is False
     assert len(t) == 1 and t.get(1) == "a"
+
+
+def test_delete_two_nodes_removes_smaller_key():
+    t = CheckingLLRB[int, str]()
+    t.put(1, "a")
+    t.put(2, "b")
+    assert t.delete(1) is True
+    assert len(t) == 1
+    assert t.get(1) is None and t.get(2) == "b"
+    assert list(t) == [2]
