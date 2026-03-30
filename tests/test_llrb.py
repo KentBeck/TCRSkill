@@ -51,3 +51,18 @@ def test_three_ascending_keys_balanced_not_chain():
     assert t.get(2) == "b"
     assert t.get(3) == "c"
     assert t._max_depth_nodes() <= 2
+
+
+def test_b6_right_leaning_red_fixed_by_rotate_left():
+    """B6: after 1 then 2, naive BST has 1 with red right 2; rotate left makes 2 the root."""
+    t = LLRB[int, str]()
+    t.put(1, "a")
+    t.put(2, "b")
+    assert t.get(1) == "a" and t.get(2) == "b"
+    root = t._root
+    assert root is not None
+    assert root.key == 2
+    assert root.left is not None and root.left.key == 1
+    assert root.right is None
+    assert not root.red
+    assert root.left.red
