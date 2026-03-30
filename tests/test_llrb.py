@@ -82,3 +82,23 @@ def test_b7_two_left_reds_fixed_by_rotate_right():
     assert root.right is not None and root.right.key == 3
     assert not root.red
     assert not root.left.red and not root.right.red
+
+
+def test_b8_flip_colors_when_both_children_red(monkeypatch):
+    """B8: insert 1,2,3,4 yields a parent with two red children; _flip_colors runs."""
+    calls = 0
+    orig = LLRB._flip_colors
+
+    def wrap(self, h):
+        nonlocal calls
+        calls += 1
+        return orig(self, h)
+
+    monkeypatch.setattr(LLRB, "_flip_colors", wrap)
+
+    t = LLRB[int, str]()
+    for k, v in [(1, "a"), (2, "b"), (3, "c"), (4, "d")]:
+        t.put(k, v)
+
+    assert calls >= 1
+    assert t.get(1) == "a" and t.get(2) == "b" and t.get(3) == "c" and t.get(4) == "d"
