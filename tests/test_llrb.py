@@ -66,3 +66,19 @@ def test_b6_right_leaning_red_fixed_by_rotate_left():
     assert root.right is None
     assert not root.red
     assert root.left.red
+
+
+def test_b7_two_left_reds_fixed_by_rotate_right():
+    """B7: insert 3,2,1 creates left-left reds; rotate_right at grandparent rebalances."""
+    t = LLRB[int, str]()
+    t.put(3, "c")
+    t.put(2, "b")
+    t.put(1, "a")
+    assert t.get(1) == "a" and t.get(2) == "b" and t.get(3) == "c"
+    root = t._root
+    assert root is not None
+    assert root.key == 2
+    assert root.left is not None and root.left.key == 1
+    assert root.right is not None and root.right.key == 3
+    assert not root.red
+    assert not root.left.red and not root.right.red
